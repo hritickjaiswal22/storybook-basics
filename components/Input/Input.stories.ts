@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { useMantineTheme } from "@mantine/core";
 
-import { TextInput } from "./Input";
+import { CustomInput as TextInput } from "./Input";
 import { theme } from "../../theme";
 
 const meta = {

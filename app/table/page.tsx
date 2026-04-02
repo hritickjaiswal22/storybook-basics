@@ -16,7 +16,7 @@ import {
   useReactTable,
   SortingState,
 } from "@tanstack/react-table";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 const columnHelper = createColumnHelper<Todo>();
 
@@ -26,6 +26,19 @@ export default function TablePage() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [refreshCount, setRefreshCount] = useState(0);
   const [loading, setLoading] = useState(false);
+
+  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
+    pageIndex: 0,
+    pageSize: 10,
+  });
+
+  const pagination = useMemo(
+    () => ({
+      pageIndex,
+      pageSize,
+    }),
+    [pageIndex, pageSize],
+  );
 
   const columns = useMemo<ColumnDef<Todo>[]>(
     () => [
@@ -67,20 +80,7 @@ export default function TablePage() {
         },
       },
     ],
-    [],
-  );
-
-  const [{ pageIndex, pageSize }, setPagination] = useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 10,
-  });
-
-  const pagination = useMemo(
-    () => ({
-      pageIndex,
-      pageSize,
-    }),
-    [pageIndex, pageSize],
+    [totalCount, pagination],
   );
 
   const table = useReactTable({
@@ -120,25 +120,41 @@ export default function TablePage() {
     console.log(todo);
   };
 
-  const handleDelete = async (id: string) => {
-    try {
-      const response = await fetch(`/api/tasks/${id}`, {
-        method: "DELETE",
-      });
+  const handleDelete = useCallback(
+    async (id: string) => {
+      try {
+        const response = await fetch(`/api/tasks/${id}`, {
+          method: "DELETE",
+        });
 
-      if (response.ok) {
-        setRefreshCount((prev) => prev + 1);
+        if (response.ok) {
+          setRefreshCount((prev) => prev + 1);
+        }
+      } catch (error) {
+        console.error("Error deleting todo:", error);
+      } finally {
+        const newTotalCount = totalCount - 1;
+        const newMaxIndex = Math.max(
+          0,
+          Math.ceil(newTotalCount / pageSize) - 1,
+        );
+
+        if (pagination.pageIndex > newMaxIndex) {
+          setPagination((prev) => {
+            return {
+              ...prev,
+              pageIndex: newMaxIndex,
+            };
+          });
+        }
       }
-    } catch (error) {
-      console.error("Error deleting todo:", error);
-    }
-  };
+    },
+    [totalCount, pagination],
+  );
 
   const loadTodos = async (showLoading = false) => {
     try {
       if (showLoading) setLoading(true);
-
-      console.log(pagination);
 
       let url = `/api/tasks?pageIndex=${pagination.pageIndex}&pageSize=${pagination.pageSize}`;
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { type Todo } from "../../mocks/handlers/index";
+import DataTable from "../../components/Table/DataTable";
 
 import {
   Column,
@@ -197,62 +198,7 @@ export default function TablePage() {
 
   return (
     <div className="p-2">
-      <MantineTable.ScrollContainer minWidth={600}>
-        <MantineTable
-          striped
-          highlightOnHover
-          withTableBorder
-          withColumnBorders
-        >
-          <MantineTable.Thead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <MantineTable.Tr key={headerGroup.id}>
-                {headerGroup.headers.map((header) => {
-                  return (
-                    <MantineTable.Th key={header.id} colSpan={header.colSpan}>
-                      <div
-                        {...{
-                          className: header.column.getCanSort()
-                            ? "cursor-pointer select-none"
-                            : "",
-                          onClick: header.column.getToggleSortingHandler(),
-                        }}
-                      >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext(),
-                        )}
-                        {{
-                          asc: " 🔼",
-                          desc: " 🔽",
-                        }[header.column.getIsSorted() as string] ?? null}
-                      </div>
-                    </MantineTable.Th>
-                  );
-                })}
-              </MantineTable.Tr>
-            ))}
-          </MantineTable.Thead>
-          <MantineTable.Tbody>
-            {table.getRowModel().rows.map((row) => {
-              return (
-                <MantineTable.Tr key={row.id}>
-                  {row.getVisibleCells().map((cell) => {
-                    return (
-                      <MantineTable.Td key={cell.id}>
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext(),
-                        )}
-                      </MantineTable.Td>
-                    );
-                  })}
-                </MantineTable.Tr>
-              );
-            })}
-          </MantineTable.Tbody>
-        </MantineTable>
-      </MantineTable.ScrollContainer>
+      <DataTable table={table} />
 
       <div className="flex justify-center items-center gap-2 pt-4">
         <Button

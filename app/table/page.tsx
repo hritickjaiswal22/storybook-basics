@@ -17,6 +17,7 @@ import {
   SortingState,
 } from "@tanstack/react-table";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Table as MantineTable, Button, Text } from "@mantine/core";
 
 const columnHelper = createColumnHelper<Todo>();
 
@@ -70,11 +71,28 @@ export default function TablePage() {
 
           return (
             <div style={{ display: "flex", gap: "8px" }}>
-              <button onClick={() => handleToggle(todo)}>
+              <Button
+                variant="filled"
+                size="xs"
+                onClick={() => handleToggle(todo)}
+                style={{
+                  borderRadius: "4px",
+                }}
+              >
                 {todo.completed ? "Undo" : "Done"}
-              </button>
+              </Button>
 
-              <button onClick={() => handleDelete(todo.id)}>Delete</button>
+              <Button
+                variant="filled"
+                size="xs"
+                color="red"
+                onClick={() => handleDelete(todo.id)}
+                style={{
+                  borderRadius: "4px",
+                }}
+              >
+                Delete
+              </Button>
             </div>
           );
         },
@@ -117,7 +135,6 @@ export default function TablePage() {
     } catch (error) {
       console.error(error);
     }
-    console.log(todo);
   };
 
   const handleDelete = useCallback(
@@ -180,75 +197,82 @@ export default function TablePage() {
 
   return (
     <div className="p-2">
-      <div className="h-2" />
-      <table>
-        <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <th key={header.id} colSpan={header.colSpan}>
-                    <div
-                      {...{
-                        className: header.column.getCanSort()
-                          ? "cursor-pointer select-none"
-                          : "",
-                        onClick: header.column.getToggleSortingHandler(),
-                      }}
-                    >
-                      {flexRender(
-                        header.column.columnDef.header,
-                        header.getContext(),
-                      )}
-                      {{
-                        asc: " 🔼",
-                        desc: " 🔽",
-                      }[header.column.getIsSorted() as string] ?? null}
-                    </div>
-                  </th>
-                );
-              })}
-            </tr>
-          ))}
-        </thead>
-
-        <tbody>
-          {table.getRowModel().rows.map((row) => {
-            return (
-              <tr key={row.id}>
-                {row.getVisibleCells().map((cell) => {
+      <MantineTable.ScrollContainer minWidth={600}>
+        <MantineTable
+          striped
+          highlightOnHover
+          withTableBorder
+          withColumnBorders
+        >
+          <MantineTable.Thead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <MantineTable.Tr key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
                   return (
-                    <td key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext(),
-                      )}
-                    </td>
+                    <MantineTable.Th key={header.id} colSpan={header.colSpan}>
+                      <div
+                        {...{
+                          className: header.column.getCanSort()
+                            ? "cursor-pointer select-none"
+                            : "",
+                          onClick: header.column.getToggleSortingHandler(),
+                        }}
+                      >
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext(),
+                        )}
+                        {{
+                          asc: " 🔼",
+                          desc: " 🔽",
+                        }[header.column.getIsSorted() as string] ?? null}
+                      </div>
+                    </MantineTable.Th>
                   );
                 })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+              </MantineTable.Tr>
+            ))}
+          </MantineTable.Thead>
+          <MantineTable.Tbody>
+            {table.getRowModel().rows.map((row) => {
+              return (
+                <MantineTable.Tr key={row.id}>
+                  {row.getVisibleCells().map((cell) => {
+                    return (
+                      <MantineTable.Td key={cell.id}>
+                        {flexRender(
+                          cell.column.columnDef.cell,
+                          cell.getContext(),
+                        )}
+                      </MantineTable.Td>
+                    );
+                  })}
+                </MantineTable.Tr>
+              );
+            })}
+          </MantineTable.Tbody>
+        </MantineTable>
+      </MantineTable.ScrollContainer>
 
-      <div className="pagination-controls">
-        <button
+      <div className="flex justify-center items-center gap-2 pt-4">
+        <Button
           onClick={() => table.previousPage()}
           disabled={!table.getCanPreviousPage()}
         >
           Previous
-        </button>
-        <span>
+        </Button>
+
+        <Text size="lg">
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount()}
-        </span>
-        <button
+        </Text>
+
+        <Button
           onClick={() => table.nextPage()}
           disabled={!table.getCanNextPage()}
         >
           Next
-        </button>
+        </Button>
       </div>
     </div>
   );
